@@ -153,6 +153,22 @@ docker run -d --name women -p 5180:5180 -v women-data:/data ghcr.io/useryfg/wome
 
 > GHCR 包默认是私有可见性；本仓库的镜像已设为 public。fork 后自行构建时，要么在 Packages 设置里改成 public，要么先 `docker login ghcr.io`（用带 `read:packages` 的 PAT）。
 
+### 让朋友直接用（临时公网地址）
+
+不想先买服务器或域名，可以用隧道把本机服务临时暴露到公网：
+
+```bash
+# 任选其一
+cloudflared tunnel --url http://127.0.0.1:5180
+npx tunnelmole 5180
+```
+
+终端会打印一个 `https://...` 地址，发给朋友就能打开。注意：
+
+- 地址依赖这台电脑和隧道进程，关机或退出进程就失效；重新启动通常会换一个新 URL。
+- 有些隧道会缓冲 SSE。应用在 6 秒内收不到实时事件时会自动退化成 5 秒轮询，功能不受影响，只是同步慢一点。
+- 长期使用建议用命名隧道（Cloudflare / Tailscale / ngrok 的固定域名），或部署到带持久磁盘的云主机。
+
 ### 手机使用与 HTTPS（重要）
 
 手机通过局域网 IP 打开时，浏览器会禁用 Web Crypto，应用会直接显示「这里需要 HTTPS」，不会偷偷降级成明文。三种办法，按省事程度排序：

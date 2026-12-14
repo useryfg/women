@@ -173,6 +173,32 @@ function renderCurrent({ keepScroll = false } = {}) {
 }
 
 /* ---------------------------------------------------------------- 实时 */
+let pollTimer = null;
+let pollFallbackTimer = null;
+let streamReady = false;
+const POLL_INTERVAL = 5000;
+const STREAM_READY_TIMEOUT = 6000;
+
+function startPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(async () => {
+    if (document.visibilityState !== 'visible') return;
+    try {
+      await refresh();
+      renderCurrent({ keepScroll: true });
+    } catch (err) {
+      if (err?.code === 'unauthorized') logoutLocal();
+    }
+  }, POLL_INTERVAL);
+}
+
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
+
 function connect() {
   disconnect();
   stream = connectStream({
@@ -180,11 +206,23 @@ function connect() {
     onPresence: () => {
       applyPresence(state.online);
       renderCurrent({ keepScroll: true });
+    },
+    onReady: () => {
+      streamReady = true;
+      clearTimeout(pollFallbackTimer);
+      stopPolling();
     }
   });
+  clearTimeout(pollFallbackTimer);
+  pollFallbackTimer = setTimeout(() => {
+    if (!streamReady) startPolling();
+  }, STREAM_READY_TIMEOUT);
 }
 
 function disconnect() {
+  clearTimeout(pollFallbackTimer);
+  stopPolling();
+  streamReady = false;
   if (stream) {
     stream.close();
     stream = null;

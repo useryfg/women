@@ -93,7 +93,7 @@ export function applyPresence(ids) {
   state.partner = state.members.find((m) => m.id !== state.me) || null;
 }
 
-export function connectStream({ onRefresh, onPresence }) {
+export function connectStream({ onRefresh, onPresence, onReady }) {
   const session = getSession();
   if (!session) return null;
   const source = new EventSource(`/api/stream?token=${encodeURIComponent(session.token)}`);
@@ -112,6 +112,7 @@ export function connectStream({ onRefresh, onPresence }) {
       const data = JSON.parse(event.data);
       applyPresence(data.online || []);
       if (onPresence) onPresence();
+      if (onReady) onReady();
     } catch {
       /* ignore */
     }
