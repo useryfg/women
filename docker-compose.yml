@@ -1,0 +1,12 @@
+services:
+  women:
+    build: .
+    container_name: women
+    restart: unless-stopped
+    ports:
+      - "5180:5180"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=5180
+    volumes:
+      - ./data:/data

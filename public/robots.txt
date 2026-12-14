@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Disallow: /data/
+Allow: /
+
+# 这是一个只给两个人用的私密空间，请不要抓取或索引任何用户内容。
