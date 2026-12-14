@@ -151,7 +151,7 @@ docker pull ghcr.io/useryfg/women:latest
 docker run -d --name women -p 5180:5180 -v women-data:/data ghcr.io/useryfg/women:latest
 ```
 
-> GHCR 包默认是私有可见性。要么在仓库的 Packages 设置里改成 public，要么先 `docker login ghcr.io`（用带 `read:packages` 的 PAT）。
+> GHCR 包默认是私有可见性；本仓库的镜像已设为 public。fork 后自行构建时，要么在 Packages 设置里改成 public，要么先 `docker login ghcr.io`（用带 `read:packages` 的 PAT）。
 
 ### 手机使用与 HTTPS（重要）
 
