@@ -18,7 +18,7 @@
     "dev": "node --watch server.js",
     "cert": "powershell -ExecutionPolicy Bypass -File scripts/make-cert.ps1",
     "start:https": "node scripts/https.js",
-    "test": "node --test test/"
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"
